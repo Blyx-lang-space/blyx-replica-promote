@@ -1,0 +1,38 @@
+use std::cli;
+use vendor::replica_promote::replica_promote;
+
+fn main() {
+    let mut state = replica_promote_start();
+    state = replica_promote_step(state, "target", 100.0);
+    println!(replica_promote_command(state));
+    state = replica_promote_step(state, "lag", 80.0);
+    println!(replica_promote_command(state));
+    state = replica_promote_step(state, "replayed", 101.0);
+    println!(replica_promote_command(state));
+    state = replica_promote_step(state, "confirmed", 100.0);
+    println!(replica_promote_command(state));
+    state = replica_promote_step(state, "confirmed", 101.0);
+    println!(replica_promote_command(state));
+    state = replica_promote_step(state, "advertise", 101.0);
+    println!(replica_promote_command(state));
+    println!(len(replica_promote_step([], "bad", 0.0)));
+    println!(replica_promote_command(replica_promote_step(replica_promote_start(), "unrecognized", 0.0)));
+    println!(len(replica_promote_replay(args_new(), [1])));
+    let mut events = args_new();
+    events = args_push(events, "target");
+    events = args_push(events, "lag");
+    events = args_push(events, "replayed");
+    events = args_push(events, "confirmed");
+    events = args_push(events, "advertise");
+    println!(replica_promote_command(replica_promote_replay(events, [100, 80, 101, 101, 101])));
+    let branch_0 = replica_promote_step([0, 0, 0], "target", 1.0);
+    println!(at(branch_0, 0) == 1.0 && at(branch_0, 1) == 1.0 && replica_promote_command(branch_0) == "poll_replica");
+    let branch_1 = replica_promote_step([1, 1, 0], "lag", 0.0);
+    println!(at(branch_1, 0) == 1.0 && at(branch_1, 1) == 1.0 && replica_promote_command(branch_1) == "wait_for_log");
+    let branch_2 = replica_promote_step([1, 0, 0], "replayed", 0.0);
+    println!(at(branch_2, 0) == 2.0 && at(branch_2, 1) == 0.0 && replica_promote_command(branch_2) == "fence_old_primary");
+    let branch_3 = replica_promote_step([2, 0, 0], "confirmed", 0.0);
+    println!(at(branch_3, 0) == 3.0 && at(branch_3, 1) == 0.0 && replica_promote_command(branch_3) == "enable_writes");
+    let branch_4 = replica_promote_step([3, 0, 0], "advertise", 0.0);
+    println!(at(branch_4, 0) == 4.0 && at(branch_4, 1) == 0.0 && replica_promote_command(branch_4) == "update_routes");
+}

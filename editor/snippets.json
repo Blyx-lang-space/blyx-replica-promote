@@ -1,0 +1,27 @@
+{
+  "replica_promote_start": {
+    "prefix": "replica_promote_start",
+    "body": "replica_promote_start()",
+    "description": "Replica Promote \u00b7 Fence a replica promotion against its required log offset before announcing a new primary."
+  },
+  "replica_promote_step": {
+    "prefix": "replica_promote_step",
+    "body": "replica_promote_step(${1:snapshot}, ${2:event}, ${3:value})",
+    "description": "Replica Promote \u00b7 Fence a replica promotion against its required log offset before announcing a new primary."
+  },
+  "replica_promote_command": {
+    "prefix": "replica_promote_command",
+    "body": "replica_promote_command(${1:snapshot})",
+    "description": "Replica Promote \u00b7 Fence a replica promotion against its required log offset before announcing a new primary."
+  },
+  "replica_promote_replay": {
+    "prefix": "replica_promote_replay",
+    "body": "replica_promote_replay(${1:events}, ${2:values})",
+    "description": "Replica Promote \u00b7 Fence a replica promotion against its required log offset before announcing a new primary."
+  },
+  "Import replica_promote": {
+    "prefix": "use_replica_promote",
+    "body": "use vendor::replica_promote::replica_promote;",
+    "description": "Import the installed Replica Promote module"
+  }
+}

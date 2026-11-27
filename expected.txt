@@ -1,0 +1,6 @@
+poll_replica
+wait_for_log
+fence_old_primary
+reject
+enable_writes
+update_routes
