@@ -2,7 +2,7 @@
   "name": "blyx-replica-promote",
   "displayName": "Replica Promote for Blyx",
   "publisher": "RahulChaube",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "Fence a replica promotion against its required log offset before announcing a new primary.",
   "license": "MIT",
   "engines": {
