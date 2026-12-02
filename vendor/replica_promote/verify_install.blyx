@@ -1,0 +1,14 @@
+use std::cli;
+use std::text;
+use verification;
+
+fn main() {
+    let failed = replica_promote_verify_install();
+    if failed != 0 {
+        stderr_line("replica_promote: installation check failed");
+        stderr_line(int_text(failed));
+        stderr_line(replica_promote_check_name(failed));
+        process_exit(1);
+    }
+    println!("replica_promote: installation checks passed");
+}

@@ -1,0 +1,60 @@
+// Return zero on success or the one-based number of the first failed installation check.
+use std::cli;
+use replica_promote;
+
+pub fn replica_promote_verify_install() -> i64 {
+    let mut state = replica_promote_start();
+    state = replica_promote_step(state, "target", 100.0);
+    if (replica_promote_command(state)) != "poll_replica" { return 1; }
+    state = replica_promote_step(state, "lag", 80.0);
+    if (replica_promote_command(state)) != "wait_for_log" { return 2; }
+    state = replica_promote_step(state, "replayed", 101.0);
+    if (replica_promote_command(state)) != "fence_old_primary" { return 3; }
+    state = replica_promote_step(state, "confirmed", 100.0);
+    if (replica_promote_command(state)) != "reject" { return 4; }
+    state = replica_promote_step(state, "confirmed", 101.0);
+    if (replica_promote_command(state)) != "enable_writes" { return 5; }
+    state = replica_promote_step(state, "advertise", 101.0);
+    if (replica_promote_command(state)) != "update_routes" { return 6; }
+    if (len(replica_promote_step([], "bad", 0.0))) != 0 { return 7; }
+    if (replica_promote_command(replica_promote_step(replica_promote_start(), "unrecognized", 0.0))) != "reject" { return 8; }
+    if (len(replica_promote_replay(args_new(), [1]))) != 0 { return 9; }
+    let mut events = args_new();
+    events = args_push(events, "target");
+    events = args_push(events, "lag");
+    events = args_push(events, "replayed");
+    events = args_push(events, "confirmed");
+    events = args_push(events, "advertise");
+    if (replica_promote_command(replica_promote_replay(events, [100, 80, 101, 101, 101]))) != "update_routes" { return 10; }
+    let branch_0 = replica_promote_step([0, 0, 0], "target", 1.0);
+    if (at(branch_0, 0) == 1.0 && at(branch_0, 1) == 1.0 && replica_promote_command(branch_0) == "poll_replica") != true { return 11; }
+    let branch_1 = replica_promote_step([1, 1, 0], "lag", 0.0);
+    if (at(branch_1, 0) == 1.0 && at(branch_1, 1) == 1.0 && replica_promote_command(branch_1) == "wait_for_log") != true { return 12; }
+    let branch_2 = replica_promote_step([1, 0, 0], "replayed", 0.0);
+    if (at(branch_2, 0) == 2.0 && at(branch_2, 1) == 0.0 && replica_promote_command(branch_2) == "fence_old_primary") != true { return 13; }
+    let branch_3 = replica_promote_step([2, 0, 0], "confirmed", 0.0);
+    if (at(branch_3, 0) == 3.0 && at(branch_3, 1) == 0.0 && replica_promote_command(branch_3) == "enable_writes") != true { return 14; }
+    let branch_4 = replica_promote_step([3, 0, 0], "advertise", 0.0);
+    if (at(branch_4, 0) == 4.0 && at(branch_4, 1) == 0.0 && replica_promote_command(branch_4) == "update_routes") != true { return 15; }
+    0
+}
+
+// Describe a failing installation check without writing to standard output.
+pub fn replica_promote_check_name(code: i64) -> str {
+    if code == 1 { return "target 100.0: poll_replica"; }
+    if code == 2 { return "lag 80.0: wait_for_log"; }
+    if code == 3 { return "replayed 101.0: fence_old_primary"; }
+    if code == 4 { return "confirmed 100.0: reject"; }
+    if code == 5 { return "confirmed 101.0: enable_writes"; }
+    if code == 6 { return "advertise 101.0: update_routes"; }
+    if code == 7 { return "len(replica_promote_step([], \"bad\", 0.0))"; }
+    if code == 8 { return "replica_promote_command(replica_promote_step(replica_promote_start(), \"unrecognized\", 0.0))"; }
+    if code == 9 { return "len(replica_promote_replay(args_new(), [1]))"; }
+    if code == 10 { return "replica_promote_command(replica_promote_replay(events, [100, 80, 101, 101, 101]))"; }
+    if code == 11 { return "at(branch_0, 0) == 1.0 && at(branch_0, 1) == 1.0 && replica_promote_command(branch_0) == \"poll_replica\""; }
+    if code == 12 { return "at(branch_1, 0) == 1.0 && at(branch_1, 1) == 1.0 && replica_promote_command(branch_1) == \"wait_for_log\""; }
+    if code == 13 { return "at(branch_2, 0) == 2.0 && at(branch_2, 1) == 0.0 && replica_promote_command(branch_2) == \"fence_old_primary\""; }
+    if code == 14 { return "at(branch_3, 0) == 3.0 && at(branch_3, 1) == 0.0 && replica_promote_command(branch_3) == \"enable_writes\""; }
+    if code == 15 { return "at(branch_4, 0) == 4.0 && at(branch_4, 1) == 0.0 && replica_promote_command(branch_4) == \"update_routes\""; }
+    ""
+}
