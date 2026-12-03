@@ -1,0 +1,13 @@
+use std::cli;
+use replica_promote;
+use batch;
+
+fn main() {
+    let first = replica_promote_replay_chunk(replica_promote_start(), args_push(args_push(args_new(), "target"), "unrecognized"), [100.0, 0]);
+    let checkpoint = replica_promote_resume(first);
+    let tail = replica_promote_replay_chunk(checkpoint, args_push(args_push(args_push(args_push(args_new(), "lag"), "replayed"), "confirmed"), "advertise"), [80.0, 101.0, 101.0, 101.0]);
+    println!("Accepted events before retry");
+    println!(at(first, 1));
+    println!(replica_promote_command(checkpoint));
+    println!(replica_promote_command(replica_promote_resume(tail)));
+}
