@@ -1,0 +1,16 @@
+use std::cli;
+use window;
+use replica_promote;
+
+fn main() {
+    let initial = replica_promote_cursor();
+    let first = replica_promote_replay_window(initial, 0, args_push(args_new(), "target"), [100.0]);
+    let remaining = args_push(args_push(args_push(args_push(args_push(args_new(), "target"), "lag"), "replayed"), "confirmed"), "advertise");
+    let values = [100.0, 80.0, 101.0, 101.0, 101.0];
+    let finished = replica_promote_replay_window(first, 0, remaining, values);
+    let repeated = replica_promote_replay_window(finished, 0, remaining, values);
+    println!(at(first, 1));
+    println!(at(finished, 1));
+    println!(at(repeated, 1));
+    println!(replica_promote_command([at(repeated, 2), at(repeated, 3), at(repeated, 4)]));
+}
